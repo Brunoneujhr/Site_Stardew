@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Stardew Valley Wiki</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f2efe6; }
+        header { background: #81b29a; color: #fff; padding: 1em; text-align: center; }
+        nav { background: #f4a259; display: flex; justify-content: center; gap: 1em; padding: 0.5em 0; }
+        nav button { background: #fff; border: none; padding: 0.5em 1em; border-radius: 5px; cursor: pointer; }
+        nav button.active { background: #e07a5f; color: #fff; }
+        main { max-width: 600px; margin: 2em auto; background: #fff; padding: 2em; border-radius: 10px; box-shadow: 0 2px 8px #0001; }
+        h2 { color: #3d405b; }
+        ul { list-style: none; padding: 0; }
+        li { margin-bottom: 1em; background: #f2cc8f; padding: 1em; border-radius: 8px; }
+        form { margin-top: 2em; }
+        label { display: block; margin-bottom: 0.5em; }
+        input, textarea, select { width: 100%; padding: 0.5em; margin-bottom: 1em; border-radius: 5px; border: 1px solid #ccc; }
+        button[type="submit"] { background: #81b29a; color: #fff; border: none; padding: 0.7em 1.5em; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Stardew Valley Wiki</h1>
+        <p>Informações sobre personagens, locais e mecânicas do jogo!</p>
+    </header>
+    <nav>
+        <button id="tab-personagens" class="active">Personagens</button>
+        <button id="tab-locais">Locais</button>
+        <button id="tab-mecanicas">Mecânicas</button>
+    </nav>
+    <main>
+        <section id="section-personagens">
+            <h2>Personagens</h2>
+            <ul id="lista-personagens"></ul>
+            <form id="form-personagem">
+                <h3>Adicionar Personagem</h3>
+                <label>Nome: <input type="text" id="nome-personagem" required></label>
+                <label>Descrição: <textarea id="desc-personagem" required></textarea></label>
+                <button type="submit">Adicionar</button>
+            </form>
+        </section>
+        <section id="section-locais" style="display:none;">
+            <h2>Locais</h2>
+            <ul id="lista-locais"></ul>
+            <form id="form-local">
+                <h3>Adicionar Local</h3>
+                <label>Nome: <input type="text" id="nome-local" required></label>
+                <label>Descrição: <textarea id="desc-local" required></textarea></label>
+                <button type="submit">Adicionar</button>
+            </form>
+        </section>
+        <section id="section-mecanicas" style="display:none;">
+            <h2>Mecânicas de Jogo</h2>
+            <ul id="lista-mecanicas"></ul>
+            <form id="form-mecanica">
+                <h3>Adicionar Mecânica</h3>
+                <label>Nome: <input type="text" id="nome-mecanica" required></label>
+                <label>Descrição: <textarea id="desc-mecanica" required></textarea></label>
+                <button type="submit">Adicionar</button>
+            </form>
+        </section>
+    </main>
+    <script>
+        // Utilidades para Local Storage
+        function getData(key, fallback) {
+            return JSON.parse(localStorage.getItem(key)) || fallback;
+        }
+        function setData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // Inicialização dos dados
+        const defaultPersonagens = [
+            { nome: "Abigail", descricao: "Filha de Pierre, gosta de aventuras e de comer pedras." },
+            { nome: "Sebastian", descricao: "Jovem introspectivo que gosta de computadores e motos." }
+        ];
+        const defaultLocais = [
+            { nome: "Fazenda", descricao: "Onde o jogador cultiva plantas e cria animais." },
+            { nome: "Cidade Pelicanos", descricao: "Centro da vila, com lojas e casas dos moradores." }
+        ];
+        const defaultMecanicas = [
+            { nome: "Cultivo", descricao: "Plante sementes, regue e colha para ganhar dinheiro." },
+            { nome: "Pesca", descricao: "Pesque nos rios, lagos e mar para obter peixes e itens." }
+        ];
+
+        // Carregar ou inicializar dados
+        let personagens = getData('personagens', defaultPersonagens);
+        let locais = getData('locais', defaultLocais);
+        let mecanicas = getData('mecanicas', defaultMecanicas);
+
+        // Funções para renderizar listas
+        function renderList(lista, ulId) {
+            const ul = document.getElementById(ulId);
+            ul.innerHTML = '';
+            lista.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${item.nome}</strong><br>${item.descricao}`;
+                ul.appendChild(li);
+            });
+        }
+
+        // Renderizar todas as listas
+        function renderAll() {
+            renderList(personagens, 'lista-personagens');
+            renderList(locais, 'lista-locais');
+            renderList(mecanicas, 'lista-mecanicas');
+        }
+        renderAll();
+
+        // Adicionar Personagem
+        document.getElementById('form-personagem').onsubmit = function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('nome-personagem').value.trim();
+            const descricao = document.getElementById('desc-personagem').value.trim();
+            if (nome && descricao) {
+                personagens.push({ nome, descricao });
+                setData('personagens', personagens);
+                renderList(personagens, 'lista-personagens');
+                this.reset();
+            }
+        };
+
+        // Adicionar Local
+        document.getElementById('form-local').onsubmit = function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('nome-local').value.trim();
+            const descricao = document.getElementById('desc-local').value.trim();
+            if (nome && descricao) {
+                locais.push({ nome, descricao });
+                setData('locais', locais);
+                renderList(locais, 'lista-locais');
+                this.reset();
+            }
+        };
+
+        // Adicionar Mecânica
+        document.getElementById('form-mecanica').onsubmit = function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('nome-mecanica').value.trim();
+            const descricao = document.getElementById('desc-mecanica').value.trim();
+            if (nome && descricao) {
+                mecanicas.push({ nome, descricao });
+                setData('mecanicas', mecanicas);
+                renderList(mecanicas, 'lista-mecanicas');
+                this.reset();
+            }
+        };
+
+        // Navegação por abas
+        function showSection(sectionId) {
+            document.getElementById('section-personagens').style.display = 'none';
+            document.getElementById('section-locais').style.display = 'none';
+            document.getElementById('section-mecanicas').style.display = 'none';
+            document.getElementById(sectionId).style.display = 'block';
+
+            document.getElementById('tab-personagens').classList.remove('active');
+            document.getElementById('tab-locais').classList.remove('active');
+            document.getElementById('tab-mecanicas').classList.remove('active');
+            if (sectionId === 'section-personagens') document.getElementById('tab-personagens').classList.add('active');
+            if (sectionId === 'section-locais') document.getElementById('tab-locais').classList.add('active');
+            if (sectionId === 'section-mecanicas') document.getElementById('tab-mecanicas').classList.add('active');
+        }
+        document.getElementById('tab-personagens').onclick = () => showSection('section-personagens');
+        document.getElementById('tab-locais').onclick = () => showSection('section-locais');
+        document.getElementById('tab-mecanicas').onclick = () => showSection('section-mecanicas');
+    </script>
+</body>
+</html>
